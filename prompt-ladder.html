@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Prompt Ladder — NewCo Learning</title>
+  <meta name="description" content="From Caveman to Architect — Master AI prompting through hands-on practice. An interactive exercise by NewCo Learning." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --c-primary: #1a2f4b;
+      --c-primary-light: #2a4a6b;
+      --c-accent: #e8913a;
+      --c-accent-hover: #d17e2e;
+      --c-surface: #ffffff;
+      --c-surface-alt: #f6f3ef;
+      --c-surface-warm: #faf8f5;
+      --c-text: #2c2c2c;
+      --c-text-light: #6b6b6b;
+      --c-text-on-primary: #ffffff;
+      --c-border: #e2ddd5;
+      --c-success: #3a8a5c;
+      --c-error: #c44b4b;
+      --c-progress-bg: #e2ddd5;
+      --c-forge: #ff6b35;
+      --c-forge-dark: #c44e1c;
+      --c-metal: #8a9bb0;
+      --f-heading: 'DM Serif Display', Georgia, serif;
+      --f-body: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
+      --f-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    .course-shell {
+      display: flex; min-height: 100vh;
+      background: var(--c-surface-warm);
+      font-family: var(--f-body);
+      color: var(--c-text); line-height: 1.65;
+    }
+
+    /* ---- SIDEBAR ---- */
+    .sidebar {
+      position: fixed; top: 0; left: 0;
+      width: 280px; height: 100vh;
+      background: var(--c-primary); color: var(--c-text-on-primary);
+      display: flex; flex-direction: column;
+      z-index: 100;
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.collapsed { transform: translateX(-280px); }
+    .sidebar-header {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-brand {
+      font-family: var(--f-heading); font-size: 14px;
+      letter-spacing: 0.03em; opacity: 0.6; margin-bottom: 14px;
+    }
+    .sidebar-course-title {
+      font-family: var(--f-heading); font-size: 19px;
+      line-height: 1.3; margin-bottom: 8px;
+    }
+    .sidebar-meta {
+      font-size: 13px; opacity: 0.5;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+    .sidebar-nav::-webkit-scrollbar { width: 3px; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 24px; cursor: pointer;
+      transition: all 0.2s ease;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.06); }
+    .nav-item.active {
+      background: rgba(255,255,255,0.1);
+      border-left-color: var(--c-forge);
+    }
+    .nav-item.completed .nav-icon-wrap { background: var(--c-forge); }
+    .nav-item.locked { cursor: default; opacity: 0.35; }
+    .nav-item.locked:hover { background: transparent; }
+    .nav-icon-wrap {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0; transition: all 0.3s ease;
+    }
+    .nav-item.active .nav-icon-wrap {
+      background: rgba(255,107,53,0.3);
+      box-shadow: 0 0 0 3px rgba(255,107,53,0.15);
+    }
+    .nav-label { font-size: 14px; font-weight: 500; line-height: 1.35; opacity: 0.8; }
+    .nav-item.active .nav-label { opacity: 1; font-weight: 600; }
+    .sidebar-footer {
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 12px; opacity: 0.5;
+    }
+    .sidebar-progress-bar {
+      height: 3px; background: rgba(255,255,255,0.12);
+      margin-bottom: 8px; border-radius: 3px; overflow: hidden;
+    }
+    .sidebar-progress-fill {
+      height: 100%; background: var(--c-forge);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 3px;
+    }
+
+    /* ---- TOGGLE ---- */
+    .sidebar-toggle {
+      position: fixed; top: 18px; left: 280px; z-index: 101;
+      width: 36px; height: 36px; border-radius: 0 8px 8px 0;
+      background: var(--c-primary); color: var(--c-text-on-primary);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.15);
+    }
+    .sidebar-toggle.shifted { left: 0; }
+
+    /* ---- MAIN ---- */
+    .main-content {
+      flex: 1; margin-left: 280px;
+      transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .main-content.expanded { margin-left: 0; }
+
+    /* ---- TOP PROGRESS ---- */
+    .top-progress {
+      position: fixed; top: 0; right: 0; left: 280px;
+      height: 4px; background: var(--c-progress-bg); z-index: 90;
+      transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .top-progress.expanded { left: 0; }
+    .top-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--c-forge), #ffa060);
+      transition: width 0.3s ease;
+    }
+
+    /* ---- HERO ---- */
+    .course-hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #1a2f4b 100%);
+      color: var(--c-text-on-primary);
+      padding: 80px 60px 80px;
+      position: relative; overflow: hidden;
+    }
+    .course-hero::before {
+      content: ''; position: absolute;
+      top: -100px; right: -100px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(255,107,53,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .course-hero::after {
+      content: ''; position: absolute;
+      bottom: 0; left: 0; right: 0; height: 80px;
+      background: linear-gradient(to top, var(--c-surface-warm), transparent);
+    }
+    .hero-icon { font-size: 48px; margin-bottom: 16px; }
+    .hero-eyebrow {
+      font-family: var(--f-mono); font-size: 12px;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      opacity: 0.6; margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--f-heading);
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.15; margin-bottom: 16px; max-width: 600px;
+    }
+    .hero-subtitle {
+      font-size: 18px; opacity: 0.75; max-width: 520px;
+      line-height: 1.6; margin-bottom: 24px;
+    }
+    .hero-meta-row { display: flex; gap: 24px; font-size: 14px; opacity: 0.6; }
+    .hero-meta-item { display: flex; align-items: center; gap: 6px; }
+
+    /* ---- LESSONS ---- */
+    .lesson-section { padding: 0 0 20px; }
+    .lesson-section.lesson-enter { animation: lessonFadeIn 0.6s ease both; }
+    @keyframes lessonFadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .lesson-header { padding: 50px 60px 30px; }
+    .lesson-number {
+      font-family: var(--f-mono); font-size: 12px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--c-forge); margin-bottom: 8px; font-weight: 500;
+    }
+    .lesson-title {
+      font-family: var(--f-heading);
+      font-size: clamp(26px, 3vw, 36px);
+      color: var(--c-primary); line-height: 1.2;
+    }
+    .lesson-divider {
+      width: 50px; height: 3px; background: var(--c-forge);
+      margin-top: 16px; border-radius: 2px;
+    }
+
+    /* ---- BLOCKS ---- */
+    .block-container {
+      max-width: 760px; margin: 0 auto;
+      padding: 0 60px 36px;
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .block-container.visible { opacity: 1; transform: translateY(0); }
+
+    .block-text h3 {
+      font-family: var(--f-heading); font-size: 24px;
+      color: var(--c-primary); margin-bottom: 14px; line-height: 1.3;
+    }
+    .block-text p { font-size: 17px; line-height: 1.75; color: var(--c-text); }
+
+    .block-callout {
+      background: var(--c-surface); border-radius: 12px;
+      padding: 28px 30px; border-left: 4px solid var(--c-accent);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .block-callout.style-framework {
+      border-left-color: var(--c-primary);
+      background: linear-gradient(135deg, var(--c-surface), #f0f4f8);
+    }
+    .block-callout.style-action {
+      border-left-color: var(--c-forge);
+      background: linear-gradient(135deg, #fff8f4, #fef0e8);
+    }
+    .callout-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .callout-icon { font-size: 22px; }
+    .callout-heading { font-family: var(--f-heading); font-size: 18px; color: var(--c-primary); }
+    .callout-body { font-size: 16px; line-height: 1.7; color: var(--c-text); }
+
+    .block-numbered h3 {
+      font-family: var(--f-heading); font-size: 22px;
+      color: var(--c-primary); margin-bottom: 24px;
+    }
+    .numbered-item { display: flex; gap: 20px; margin-bottom: 24px; align-items: flex-start; }
+    .numbered-circle {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--c-primary), var(--c-primary-light));
+      color: var(--c-text-on-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f-heading); font-size: 20px; flex-shrink: 0;
+    }
+    .numbered-content { flex: 1; padding-top: 2px; }
+    .numbered-content h4 {
+      font-family: var(--f-body); font-size: 17px;
+      font-weight: 700; color: var(--c-primary); margin-bottom: 6px;
+    }
+    .numbered-content p { font-size: 15px; line-height: 1.7; color: var(--c-text-light); }
+
+    .block-cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
+    }
+    .content-card {
+      background: var(--c-surface); border-radius: 12px;
+      padding: 26px; border: 1px solid var(--c-border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      transition: all 0.3s ease; display: flex; flex-direction: column;
+    }
+    .content-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      border-color: var(--c-forge);
+    }
+    .card-icon { font-size: 28px; margin-bottom: 12px; }
+    .card-title { font-family: var(--f-heading); font-size: 17px; color: var(--c-primary); margin-bottom: 8px; }
+    .card-body { font-size: 14px; line-height: 1.65; color: var(--c-text-light); flex: 1; }
+
+    /* ---- LEVEL BADGE ---- */
+    .level-badge {
+      display: flex; align-items: center; gap: 20px;
+      padding: 24px 28px; border-radius: 14px;
+      background: var(--c-surface); border: 2px solid var(--c-border);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .level-number {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f-heading); font-size: 28px;
+      color: white; font-weight: 700; flex-shrink: 0;
+    }
+    .level-info { flex: 1; }
+    .level-tag {
+      font-family: var(--f-mono); font-size: 11px;
+      letter-spacing: 0.15em; font-weight: 600; margin-bottom: 4px;
+    }
+    .level-desc { font-size: 15px; color: var(--c-text-light); line-height: 1.5; }
+
+    /* ---- PROMPT DISPLAY ---- */
+    .prompt-display {
+      background: #1e1e2e; border-radius: 12px;
+      padding: 24px 28px; position: relative; overflow: hidden;
+    }
+    .prompt-display.caveman { border-left: 4px solid #8a9bb0; }
+    .prompt-display.structured { border-left: 4px solid #3a8a5c; }
+    .prompt-display.strategic { border-left: 4px solid #dc143c; }
+    .prompt-label {
+      font-family: var(--f-mono); font-size: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.4); margin-bottom: 12px;
+    }
+    .prompt-text {
+      font-family: var(--f-mono); font-size: 14px;
+      line-height: 1.7; color: #e8e8f0; white-space: pre-wrap;
+    }
+    .prompt-copy-btn {
+      position: absolute; top: 12px; right: 12px;
+      padding: 6px 14px; border-radius: 6px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.6); font-family: var(--f-mono);
+      font-size: 11px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .prompt-copy-btn:hover {
+      background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9);
+    }
+
+    /* ---- TASK FRAMEWORK ---- */
+    .task-framework {
+      background: var(--c-surface); border-radius: 14px;
+      padding: 32px; border: 2px solid var(--c-primary);
+      box-shadow: 0 4px 20px rgba(26,47,75,0.08);
+    }
+    .task-title {
+      font-family: var(--f-heading); font-size: 24px;
+      color: var(--c-primary); margin-bottom: 24px; text-align: center;
+    }
+    .task-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .task-letter {
+      display: flex; align-items: flex-start; gap: 16px;
+      padding: 20px; border-radius: 10px;
+      background: var(--c-surface-alt); border: 1px solid var(--c-border);
+      transition: all 0.25s ease;
+    }
+    .task-letter:hover {
+      border-color: var(--c-forge); transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .task-letter-char {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--c-primary); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f-heading); font-size: 22px; flex-shrink: 0;
+    }
+    .task-letter-content h4 {
+      font-family: var(--f-body); font-weight: 700;
+      font-size: 16px; color: var(--c-primary); margin-bottom: 4px;
+    }
+    .task-letter-content p { font-size: 14px; color: var(--c-text-light); line-height: 1.55; }
+
+    /* ---- LADDER VISUAL ---- */
+    .ladder-visual {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      border-radius: 14px; padding: 36px; color: white;
+      position: relative; overflow: hidden;
+    }
+    .ladder-visual::before {
+      content: ''; position: absolute;
+      top: -50px; right: -50px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(255,107,53,0.2) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .ladder-title {
+      font-family: var(--f-heading); font-size: 20px;
+      margin-bottom: 24px; text-align: center;
+      position: relative; z-index: 1;
+    }
+    .ladder-levels {
+      display: flex; flex-direction: column; gap: 10px;
+      position: relative; z-index: 1;
+    }
+    .ladder-level {
+      display: flex; align-items: center; gap: 16px;
+      padding: 14px 20px; border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.3s ease;
+    }
+    .ladder-level:hover {
+      background: rgba(255,255,255,0.1); transform: translateX(4px);
+    }
+    .ladder-num {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f-heading); font-size: 16px; flex-shrink: 0;
+    }
+    .ladder-level-info { flex: 1; }
+    .ladder-level-name { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+    .ladder-level-desc { font-size: 13px; opacity: 0.6; }
+
+    /* ---- EXERCISE GATE ---- */
+    .exercise-gate {
+      background: var(--c-surface); border-radius: 14px;
+      padding: 32px; border: 2px solid var(--c-forge);
+      box-shadow: 0 4px 20px rgba(255,107,53,0.1);
+      position: relative;
+    }
+    .exercise-gate::before {
+      content: '🔒'; position: absolute; top: -14px; right: 20px;
+      background: var(--c-surface-warm); padding: 0 8px; font-size: 20px;
+    }
+    .exercise-gate.completed::before { content: '✅'; }
+    .exercise-gate.completed { border-color: var(--c-success); }
+    .gate-instruction {
+      font-family: var(--f-body); font-size: 16px;
+      font-weight: 600; color: var(--c-primary); margin-bottom: 20px;
+    }
+    .gate-textarea {
+      width: 100%; min-height: 140px; padding: 18px;
+      border: 2px solid var(--c-border); border-radius: 10px;
+      font-family: var(--f-mono); font-size: 14px;
+      line-height: 1.65; color: var(--c-text);
+      background: var(--c-surface-alt); resize: vertical;
+      transition: border-color 0.2s ease; margin-bottom: 12px;
+    }
+    .gate-textarea:focus { outline: none; border-color: var(--c-forge); background: white; }
+    .gate-textarea::placeholder { color: var(--c-text-light); opacity: 0.6; }
+    .gate-char-count {
+      font-family: var(--f-mono); font-size: 12px;
+      color: var(--c-text-light); text-align: right; margin-bottom: 16px;
+    }
+    .gate-char-count.short { color: var(--c-error); }
+    .gate-submit-row { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+    .gate-submit-btn {
+      padding: 12px 28px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--c-forge), var(--c-forge-dark));
+      color: white; border: none; font-family: var(--f-body);
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(255,107,53,0.25);
+    }
+    .gate-submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(255,107,53,0.35);
+    }
+    .gate-submit-btn:disabled {
+      opacity: 0.4; cursor: default; transform: none; box-shadow: none;
+    }
+
+    /* Submitted prompt display */
+    .gate-submitted-prompt {
+      background: #1e1e2e; border-radius: 12px;
+      padding: 24px 28px; position: relative;
+      overflow: hidden; margin-bottom: 20px;
+      border-left: 4px solid var(--c-forge);
+      animation: fadeSlideIn 0.4s ease;
+    }
+    .gate-submitted-label {
+      font-family: var(--f-mono); font-size: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.4); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .gate-submitted-label .label-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--c-forge); display: inline-block;
+    }
+    .gate-submitted-text {
+      font-family: var(--f-mono); font-size: 14px;
+      line-height: 1.7; color: #e8e8f0; white-space: pre-wrap;
+    }
+    .gate-submitted-copy {
+      position: absolute; top: 12px; right: 12px;
+      padding: 6px 14px; border-radius: 6px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.6); font-family: var(--f-mono);
+      font-size: 11px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .gate-submitted-copy:hover {
+      background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9);
+    }
+    .gate-copy-nudge {
+      text-align: center; padding: 10px;
+      font-family: var(--f-mono); font-size: 12px;
+      color: var(--c-forge); opacity: 0.8; margin-bottom: 16px;
+      animation: fadeSlideIn 0.5s ease 0.3s both;
+    }
+
+    /* Gate questions */
+    .gate-question {
+      margin-bottom: 20px; padding: 20px;
+      background: var(--c-surface-alt); border-radius: 10px;
+      border: 1px solid var(--c-border);
+    }
+    .gate-q-text { font-size: 16px; font-weight: 600; color: var(--c-primary); margin-bottom: 14px; }
+    .gate-options { display: flex; flex-direction: column; gap: 8px; }
+    .gate-option {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 18px; background: white;
+      border: 2px solid var(--c-border); border-radius: 8px;
+      cursor: pointer; font-size: 15px; color: var(--c-text);
+      transition: all 0.2s ease; text-align: left;
+      width: 100%; font-family: var(--f-body);
+    }
+    .gate-option:hover:not(.selected) { border-color: var(--c-forge); background: #fff8f4; }
+    .gate-option.selected {
+      border-color: var(--c-forge);
+      background: linear-gradient(135deg, #fff8f4, #fef0e8);
+    }
+    .gate-option-dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--c-border); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .gate-option.selected .gate-option-dot {
+      border-color: var(--c-forge); background: var(--c-forge);
+    }
+    .gate-option.selected .gate-option-dot::after {
+      content: ''; width: 8px; height: 8px;
+      border-radius: 50%; background: white;
+    }
+    .gate-insight {
+      margin-top: 12px; padding: 16px 20px;
+      background: linear-gradient(135deg, #fff8f4, #fef0e8);
+      border-left: 4px solid var(--c-forge);
+      border-radius: 0 10px 10px 0;
+      font-size: 15px; line-height: 1.65; color: var(--c-text);
+      animation: fadeSlideIn 0.3s ease;
+    }
+    .gate-completion {
+      margin-top: 20px; padding: 20px 24px;
+      background: linear-gradient(135deg, #edf7f0, #f0faf3);
+      border-radius: 10px; border-left: 4px solid var(--c-success);
+      font-size: 16px; font-weight: 600; color: #2a6b42;
+      display: flex; align-items: center; gap: 10px;
+      animation: fadeSlideIn 0.4s ease;
+    }
+
+    /* ---- CONTINUE ---- */
+    .lesson-continue-wrapper {
+      max-width: 760px; margin: 0 auto;
+      padding: 20px 60px 0; text-align: center;
+    }
+    .lesson-continue-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 16px 36px;
+      background: linear-gradient(135deg, var(--c-forge), var(--c-forge-dark));
+      color: white; border: none; border-radius: 12px;
+      font-family: var(--f-body); font-size: 16px; font-weight: 600;
+      cursor: pointer; transition: all 0.25s ease;
+      box-shadow: 0 4px 14px rgba(255,107,53,0.3);
+    }
+    .lesson-continue-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255,107,53,0.4);
+    }
+    .lesson-continue-btn:disabled {
+      opacity: 0.35; cursor: default; transform: none;
+      box-shadow: none; background: var(--c-metal);
+    }
+    .continue-arrow { font-size: 18px; transition: transform 0.2s ease; }
+    .lesson-continue-btn:hover:not(:disabled) .continue-arrow { transform: translateX(4px); }
+    .lesson-continue-finish {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 32px; background: var(--c-surface);
+      border: 2px solid var(--c-success); color: var(--c-success);
+      border-radius: 12px; font-family: var(--f-body);
+      font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    .lesson-end-divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--c-border), transparent);
+      margin-top: 48px;
+    }
+    .gate-locked-msg {
+      text-align: center; padding: 14px;
+      font-family: var(--f-mono); font-size: 13px;
+      color: var(--c-text-light); opacity: 0.7; margin-top: 8px;
+    }
+
+    /* ---- COMPLETE ---- */
+    .course-complete {
+      text-align: center; padding: 70px 40px 80px;
+      max-width: 560px; margin: 0 auto;
+    }
+    .complete-icon {
+      font-size: 56px; margin-bottom: 20px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .complete-heading { font-family: var(--f-heading); font-size: 32px; color: var(--c-primary); margin-bottom: 12px; }
+    .complete-text { font-size: 17px; color: var(--c-text-light); line-height: 1.7; }
+
+    /* ---- ANIMATIONS ---- */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0); }
+      80% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-280px); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-toggle { left: 0 !important; }
+      .sidebar-toggle.sidebar-open { left: 280px !important; }
+      .main-content { margin-left: 0 !important; }
+      .top-progress { left: 0 !important; }
+      .course-hero { padding: 60px 28px 60px; }
+      .lesson-header { padding: 40px 28px 24px; }
+      .block-container { padding: 0 28px 30px; }
+      .hero-title { font-size: 28px; }
+      .task-grid { grid-template-columns: 1fr; }
+      .lesson-continue-wrapper { padding: 20px 28px 0; }
+    }
+    @media (max-width: 600px) {
+      .block-cards { grid-template-columns: 1fr; }
+      .hero-meta-row { flex-direction: column; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    // ============================================================
+    // COURSE CONTENT
+    // ============================================================
+    const COURSE = {
+      title: "The Prompt Ladder",
+      subtitle: "From Caveman to Architect — Master AI prompting through hands-on practice",
+      author: "NewCo Learning",
+      estimatedTime: "35 min",
+      lessons: [
+        {
+          id: "intro",
+          title: "Welcome to The Forge",
+          icon: "🔥",
+          blocks: [
+            {
+              type: "text",
+              content: {
+                heading: "You Don't Learn Prompting by Reading About It",
+                body: "You learn it by doing it badly, feeling the friction, and building your way up. That's exactly what this exercise does. You'll start with raw ore — a vague, lazy prompt — and by the end, you'll be forging precision-engineered instructions that make AI genuinely useful.",
+              },
+            },
+            {
+              type: "callout",
+              content: {
+                icon: "⚠️",
+                style: "framework",
+                heading: "This Is Not a Lecture",
+                body: "Every phase requires you to actually write prompts, paste them into your AI tool, observe the output, and reflect on what happened. You cannot skip ahead. The lesson is in the doing.",
+              },
+            },
+            {
+              type: "ladder-visual",
+              content: {},
+            },
+            {
+              type: "text",
+              content: {
+                body: "You'll climb five levels. Each one builds on the last. By the end, you'll understand — in your gut, not just your head — why structure transforms AI from a novelty into a business weapon.",
+              },
+            },
+          ],
+        },
+        {
+          id: "phase-1",
+          title: "Level 1 — The Caveman Prompt",
+          icon: "🪨",
+          blocks: [
+            {
+              type: "level-badge",
+              content: { level: 1, label: "VAGUE", color: "#8a9bb0", description: "Raw ore. Unrefined. The way most people prompt." },
+            },
+            {
+              type: "text",
+              content: {
+                heading: "Start at the Bottom",
+                body: "Most people's first instinct with AI is to type something vague and hope for magic. Let's prove why that doesn't work. Your first task is deliberately simple — even lazy.",
+              },
+            },
+            {
+              type: "callout",
+              content: { icon: "📋", style: "action", heading: "Your Task", body: "Open ChatGPT, Claude, or your preferred AI tool. Type this exact prompt and run it:" },
+            },
+            {
+              type: "prompt-display",
+              content: { prompt: "Create a marketing plan for our AI training business.", style: "caveman" },
+            },
+            {
+              type: "text",
+              content: { body: "That's it. Don't add anything. Don't try to improve it. Just paste it, hit enter, and read what comes back." },
+            },
+            {
+              type: "exercise-gate",
+              content: {
+                id: "caveman-done",
+                instruction: "After you've run the prompt and read the output, answer these honestly:",
+                questions: [
+                  {
+                    question: "How would you describe the AI's output?",
+                    options: [
+                      "Generic — could apply to any business",
+                      "Somewhat useful but missing key details",
+                      "Surprisingly good, actually",
+                      "Completely useless",
+                    ],
+                    insight: {
+                      0: "Exactly. That's the 'Caveman Tax' — vague input guarantees generic output. The AI gave you something that sounds okay but means nothing for YOUR business.",
+                      1: "Close. It probably hit some general marketing concepts, but notice how none of it is specific to AI training, your audience, or your actual constraints.",
+                      2: "Be honest — would you actually execute that plan as-is? Or would you need to rewrite most of it? 'Surprisingly good' usually means 'passable but not actionable.'",
+                      3: "That's actually rare with modern AI — but the point stands: without context, the AI is guessing. And guessing isn't strategy.",
+                    },
+                  },
+                  {
+                    question: "Would you send this output to a client or use it to guide real decisions?",
+                    options: ["No way — it needs major work", "Maybe as a rough starting point", "Yes, it's close enough"],
+                    insight: {
+                      0: "Good instinct. That gap between what AI gave you and what you'd actually use? That's the gap we're going to close.",
+                      1: "A 'rough starting point' that needs heavy editing means the AI did maybe 20% of the work. We can get that to 80%+.",
+                      2: "Challenge yourself here. Read it again. Is it specific to YOUR business, YOUR audience, YOUR budget? Or is it just well-written generic advice?",
+                    },
+                  },
+                ],
+                completionMessage: "Good. You've felt the friction. That discomfort is the lesson. Now let's start climbing.",
+              },
+            },
+          ],
+        },
+        {
+          id: "phase-2",
+          title: "Level 2 — Adding Detail",
+          icon: "🔨",
+          blocks: [
+            {
+              type: "level-badge",
+              content: { level: 2, label: "DETAILED", color: "#e8913a", description: "More words. But is 'more' the same as 'better'?" },
+            },
+            {
+              type: "text",
+              content: {
+                heading: "The Natural Instinct: Just Add More",
+                body: "When most people get weak AI output, their instinct is to add more detail. More words. More context. More everything. Let's test whether that actually works.",
+              },
+            },
+            {
+              type: "callout",
+              content: { icon: "📋", style: "action", heading: "Your Task", body: "Rewrite your marketing plan prompt. This time, add detail about the business, the audience, and what you want. Don't use any framework — just improve it naturally, the way you'd explain something to a colleague." },
+            },
+            {
+              type: "exercise-gate",
+              content: {
+                id: "detail-attempt",
+                instruction: "Write your improved prompt in the box below, then run it in your AI tool:",
+                freeText: true,
+                placeholder: "Write your improved prompt here. Add whatever details you think will help — business type, audience, goals, tone, budget, channels... whatever feels right.",
+                minLength: 80,
+                followUp: {
+                  instruction: "Now that you've run it, how did the output compare?",
+                  questions: [
+                    {
+                      question: "How much did the output improve?",
+                      options: [
+                        "Noticeably better — more relevant and specific",
+                        "Slightly better — but still feels scattered",
+                        "About the same — just longer",
+                        "Actually worse — too much info confused it",
+                      ],
+                      insight: {
+                        0: "Good improvement! But notice: did the AI organize it strategically, or did it just reflect back the details you gave it? There's a difference between 'relevant' and 'actionable.'",
+                        1: "This is the most common result. More detail helps, but without STRUCTURE, details are just... scattered details. The AI mirrors your organization (or lack of it).",
+                        2: "Classic trap. More words ≠ better prompts. The AI just generated more content about the same vague topic. Length isn't leverage — structure is.",
+                        3: "This happens more than people expect. When you dump unstructured detail, the AI tries to address everything and ends up prioritizing nothing.",
+                      },
+                    },
+                    {
+                      question: "Could someone on your team execute this plan without asking you questions?",
+                      options: ["Yes — it's clear and actionable", "Mostly — but they'd need some clarification", "No — it's still too vague or scattered to execute"],
+                      insight: {
+                        0: "Strong result. But here's the test: does it have clear timelines, metrics, and priorities? Or is it a well-written wish list?",
+                        1: "That 'some clarification' reveals what's missing. The prompt lacked the constraints and structure that turn ideas into executable plans.",
+                        2: "This is the critical insight: detail without structure creates the ILLUSION of progress. It feels better but doesn't actually get you closer to action.",
+                      },
+                    },
+                  ],
+                },
+                completionMessage: "Key lesson: More words isn't the answer. Better structure is. Let's give you a framework that changes everything.",
+              },
+            },
+          ],
+        },
+        {
+          id: "phase-3",
+          title: "Level 3 — The TASK Framework",
+          icon: "🛠️",
+          blocks: [
+            {
+              type: "level-badge",
+              content: { level: 3, label: "STRUCTURED", color: "#3a8a5c", description: "From scattered detail to intentional architecture." },
+            },
+            {
+              type: "text",
+              content: { heading: "Introducing TASK", body: "Here's the framework that separates casual AI users from strategic ones. It takes 90 seconds to learn and immediately improves every AI interaction you'll ever have." },
+            },
+            { type: "task-framework", content: {} },
+            {
+              type: "callout",
+              content: { icon: "📋", style: "action", heading: "Your Task", body: "Rewrite your marketing plan prompt using the TASK framework explicitly. Label each section. Here's the format to follow:" },
+            },
+            {
+              type: "prompt-display",
+              content: {
+                prompt: "T: Create a 30-day marketing plan for our AI onboarding business.\nA: Small business owners with little AI experience.\nS: Organize into weekly milestones, content types, and distribution channels.\nK: Budget under $2,000. Must include one in-person event strategy.",
+                style: "structured",
+                label: "EXAMPLE — Now write your own",
+              },
+            },
+            {
+              type: "exercise-gate",
+              content: {
+                id: "task-attempt",
+                instruction: "Write your TASK-structured prompt below, then run it:",
+                freeText: true,
+                placeholder: "T: [Your specific task]\nA: [Your target audience]\nS: [How you want the output organized]\nK: [Budget, constraints, things to avoid]",
+                minLength: 100,
+                requireLabels: ["T:", "A:", "S:", "K:"],
+                followUp: {
+                  instruction: "Compare this output to your previous attempts:",
+                  questions: [
+                    {
+                      question: "How did this output compare to your Level 2 attempt?",
+                      options: ["Dramatically better — clearly more organized and actionable", "Better — but I can see room for improvement", "About the same"],
+                      insight: {
+                        0: "That's the power of structure. You didn't necessarily give MORE information — you gave ORGANIZED information. The AI can actually think with you now instead of guessing at you.",
+                        1: "Good eye. The TASK framework is the foundation, not the ceiling. You're already thinking about what's missing — that's the exact instinct Level 4 builds on.",
+                        2: "Unusual result. Make sure you're being specific in each TASK section, not just labeling vague statements. 'A: Business owners' is still vague. 'A: Auto dealership owners with 15-50 employees in the Midwest' is specific.",
+                      },
+                    },
+                    {
+                      question: "What's the single biggest improvement you noticed?",
+                      options: [
+                        "The output was better organized/structured",
+                        "It was more specific to my actual business",
+                        "It included things I didn't have to ask for",
+                        "It felt like a real plan instead of generic advice",
+                      ],
+                      insight: {
+                        0: "Structure begets structure. When you organize your thinking, AI organizes its output. This is why TASK works — it's a thinking tool disguised as a prompting tool.",
+                        1: "The Specifics and Constraints did their job. Specificity is what transforms 'AI output' into 'useful business document.'",
+                        2: "That's AI thinking with you instead of just responding to you. When you give it enough structure, it starts making intelligent inferences and additions.",
+                        3: "That's the goal — closing the gap between AI output and something you'd actually execute. Structure is the bridge.",
+                      },
+                    },
+                  ],
+                },
+                completionMessage: "Now you have the framework. But we're not done. Level 4 is where you go from 'structured' to 'strategic.'",
+              },
+            },
+          ],
+        },
+        {
+          id: "phase-4",
+          title: "Level 4 — Operator Level",
+          icon: "⚡",
+          blocks: [
+            {
+              type: "level-badge",
+              content: { level: 4, label: "STRATEGIC", color: "#dc143c", description: "Make the AI think. Not just respond — reason." },
+            },
+            {
+              type: "text",
+              content: { heading: "Good. Now Make the AI Think.", body: "TASK gets you structured output. But strategic operators go further. They assign roles, define deliverable formats, set evaluation criteria, and — this is the key — ask the AI to stress-test its own work before delivering it." },
+            },
+            {
+              type: "numbered-list",
+              content: {
+                heading: "Four Upgrades That Change Everything",
+                items: [
+                  { title: "Role Assignment", body: "Tell the AI WHO it is. 'Act as a fractional CMO with 15 years of experience marketing B2B services to SMBs.' This changes the lens through which it processes everything." },
+                  { title: "Deliverable Format", body: "Specify exactly what the output should look like. 'Provide a table with columns for Week, Activity, Channel, Budget Allocation, and Expected KPI.' Don't let AI choose the format." },
+                  { title: "Evaluation Criteria", body: "Tell the AI how to judge its own work. 'Each weekly activity must have a measurable outcome. No vague recommendations.' This eliminates fluff." },
+                  { title: "Red-Team Stress Test", body: "Ask the AI to attack its own plan before finalizing it. 'Before delivering, identify 3 weaknesses in this plan and revise to address them.' This is the move that separates operators from users." },
+                ],
+              },
+            },
+            {
+              type: "callout",
+              content: { icon: "📋", style: "action", heading: "Your Task", body: "Take your Level 3 TASK prompt and upgrade it. Add a role, specify the deliverable format, set evaluation criteria, and include a red-team stress test. Here's an example of what Level 4 looks like:" },
+            },
+            {
+              type: "prompt-display",
+              content: {
+                prompt: "Act as a fractional CMO with 15 years of B2B marketing experience.\n\nT: Create a 30-day marketing plan for our AI onboarding business.\nA: Small business owners with limited AI literacy, 10-50 employees.\nS: Provide weekly milestones with messaging themes, content formats, distribution channels, and expected KPIs in a table format.\nK: Budget under $2,000. Include one live workshop strategy. Avoid hype language. Every recommendation must be actionable within 48 hours.\n\nBefore finalizing:\n- Identify 3 weaknesses in the plan.\n- Suggest 3 risks that could derail execution.\n- Revise the plan to address those risks.",
+                style: "strategic",
+                label: "EXAMPLE — Operator Level",
+              },
+            },
+            {
+              type: "exercise-gate",
+              content: {
+                id: "operator-attempt",
+                instruction: "Write your Level 4 prompt below, then run it:",
+                freeText: true,
+                placeholder: "Include:\n- Role assignment\n- TASK framework (T, A, S, K)\n- Deliverable format specification\n- Evaluation criteria\n- Red-team stress test instructions",
+                minLength: 150,
+                followUp: {
+                  instruction: "This is the moment of truth. Look at this output compared to your Level 1 Caveman prompt:",
+                  questions: [
+                    {
+                      question: "Did the AI identify real weaknesses in its own plan?",
+                      options: ["Yes — the self-critique was genuinely useful", "Partially — some critiques were real, some were generic", "Not really — it was surface-level"],
+                      insight: {
+                        0: "This is what 'AI as a thought partner' actually means. The AI isn't just generating — it's reasoning about its own output. That's the level of interaction that creates real business value.",
+                        1: "Try being more specific in your stress-test instructions. Instead of 'identify weaknesses,' try 'identify the assumption most likely to be wrong and the step most likely to be skipped by a busy team.'",
+                        2: "Your stress-test instructions probably need more specificity. The more targeted your red-team criteria, the more pointed the AI's self-critique will be. Try again with more specific challenge instructions.",
+                      },
+                    },
+                    {
+                      question: "If you printed this plan and handed it to someone on your team, could they start executing Monday?",
+                      options: ["Yes — it's clear, specific, and actionable", "Almost — needs minor adjustments", "Not yet — still needs significant work"],
+                      insight: {
+                        0: "That's the benchmark. From 'generic fluff' to 'executable Monday' in four levels. The difference wasn't the AI — it was you. Your thinking improved, and the AI's output followed.",
+                        1: "Good. The remaining gap is likely in your constraints or format specifications. The more precisely you define what 'done' looks like, the closer the AI gets you there.",
+                        2: "No judgment — this takes practice. Go back to your Constraints section. Are they specific enough? Does the AI know what 'good' looks like for your business? Try adding concrete examples of what you want.",
+                      },
+                    },
+                  ],
+                },
+                completionMessage: "You've reached Operator level. One more challenge — the one that proves you've internalized the framework, not just followed it.",
+              },
+            },
+          ],
+        },
+        {
+          id: "phase-5",
+          title: "Level 5 — Mastery",
+          icon: "🎯",
+          blocks: [
+            {
+              type: "level-badge",
+              content: { level: 5, label: "SELF-CORRECTING", color: "#8b0000", description: "The scaffolding disappears. The thinking remains." },
+            },
+            {
+              type: "text",
+              content: { heading: "Remove the Labels. Keep the Structure.", body: "Real mastery isn't following a framework — it's when the framework becomes how you think. Your final challenge: rewrite your Level 4 prompt without any TASK labels, without section headers, without scaffolding. Just a clean, natural prompt that contains all the same structural elements." },
+            },
+            {
+              type: "callout",
+              content: { icon: "🎯", style: "framework", heading: "The Mastery Test", body: "If someone read your prompt, they shouldn't see a framework. They should see clear, precise thinking. The structure is there — it's just invisible because it's been internalized." },
+            },
+            {
+              type: "exercise-gate",
+              content: {
+                id: "mastery-attempt",
+                instruction: "Write your clean, label-free prompt below. All the TASK elements should be present — but embedded naturally, not labeled:",
+                freeText: true,
+                placeholder: "Write a clean, professional prompt that contains all the elements of your Level 4 prompt — role, task, audience, structure, constraints, and self-critique — but reads like natural language. No labels. No framework markers.",
+                minLength: 120,
+                followUp: {
+                  instruction: "Final reflection:",
+                  questions: [
+                    {
+                      question: "Compare your Level 1 and Level 5 outputs side by side. What changed?",
+                      options: [
+                        "Everything — it's like a different tool entirely",
+                        "The AI output is dramatically more useful and specific",
+                        "The structure made the AI behave like a real collaborator",
+                        "All of the above",
+                      ],
+                      insight: {
+                        0: "But here's the real insight: the tool didn't change. YOU changed. The AI was always capable of that Level 5 output. It was waiting for you to think clearly enough to unlock it.",
+                        1: "Specificity is the multiplier. Every detail you added wasn't 'more work' — it was investment that paid back in output quality. That's the ROI of structured thinking.",
+                        2: "That's the shift from 'AI as tool' to 'AI as thought partner.' When you provide structure, context, and self-critique instructions, the AI engages at a fundamentally different level.",
+                        3: "That's the complete picture. You didn't learn 'prompting tricks.' You learned a thinking discipline that happens to make AI dramatically more useful. That discipline works with any AI tool, any task, any industry.",
+                      },
+                    },
+                  ],
+                },
+                completionMessage: "You've completed The Prompt Ladder. The framework is now yours.",
+              },
+            },
+            {
+              type: "text",
+              content: { heading: "What You Actually Learned", body: "This wasn't really about prompting. It was about thinking. Specifically:" },
+            },
+            {
+              type: "cards",
+              content: {
+                cards: [
+                  { icon: "🧠", title: "Think Before You Type", body: "The quality of AI output is determined before you hit Enter. Structured thinking produces structured results." },
+                  { icon: "🎯", title: "Frame Before You Request", body: "Context, audience, and constraints aren't extra work — they're the difference between generic and genuinely useful." },
+                  { icon: "🏗️", title: "Structure Over Verbosity", body: "Organized information beats scattered detail every time. TASK works because it organizes your thinking, not just your words." },
+                  { icon: "🤝", title: "AI as Reasoning Partner", body: "When you ask AI to critique its own work, you shift from receiving output to having a genuine collaborative exchange." },
+                  { icon: "🔄", title: "Iterate, Don't Accept", body: "The first output is never the final output. Refinement is the process, not a sign of failure." },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    };
+
+    // ============================================================
+    // BLOCK COMPONENTS
+    // ============================================================
+
+    function TextBlock({ content }) {
+      return (
+        <div className="block-text">
+          {content.heading && <h3>{content.heading}</h3>}
+          <p>{content.body}</p>
+        </div>
+      );
+    }
+
+    function CalloutBlock({ content }) {
+      return (
+        <div className={`block-callout style-${content.style || "insight"}`}>
+          <div className="callout-header">
+            <span className="callout-icon">{content.icon}</span>
+            <span className="callout-heading">{content.heading}</span>
+          </div>
+          <p className="callout-body">{content.body}</p>
+        </div>
+      );
+    }
+
+    function NumberedListBlock({ content }) {
+      return (
+        <div className="block-numbered">
+          {content.heading && <h3>{content.heading}</h3>}
+          {content.items.map((item, i) => (
+            <div key={i} className="numbered-item">
+              <div className="numbered-circle">{i + 1}</div>
+              <div className="numbered-content">
+                <h4>{item.title}</h4>
+                <p>{item.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function CardsBlock({ content }) {
+      return (
+        <div className="block-cards">
+          {content.cards.map((card, i) => (
+            <div key={i} className="content-card">
+              <div className="card-icon">{card.icon}</div>
+              <div className="card-title">{card.title}</div>
+              <div className="card-body">{card.body}</div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function LevelBadge({ content }) {
+      return (
+        <div className="level-badge">
+          <div className="level-number" style={{ background: content.color }}>{content.level}</div>
+          <div className="level-info">
+            <div className="level-tag" style={{ color: content.color }}>LEVEL {content.level} — {content.label}</div>
+            <div className="level-desc">{content.description}</div>
+          </div>
+        </div>
+      );
+    }
+
+    function PromptDisplay({ content }) {
+      const [copied, setCopied] = useState(false);
+      const handleCopy = () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(content.prompt).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          });
+        }
+      };
+      return (
+        <div className={`prompt-display ${content.style || ""}`}>
+          {content.label && <div className="prompt-label">{content.label}</div>}
+          <button className="prompt-copy-btn" onClick={handleCopy}>{copied ? "Copied ✓" : "Copy"}</button>
+          <div className="prompt-text">{content.prompt}</div>
+        </div>
+      );
+    }
+
+    function TaskFramework() {
+      const letters = [
+        { char: "T", name: "Task", desc: "What specifically do you need done? Be precise." },
+        { char: "A", name: "Audience", desc: "Who is this for? Their context changes everything." },
+        { char: "S", name: "Structure", desc: "How should the output be organized? Format matters." },
+        { char: "K", name: "Key Constraints", desc: "Budget, length, tone, what to avoid, requirements." },
+      ];
+      return (
+        <div className="task-framework">
+          <div className="task-title">The TASK Framework</div>
+          <div className="task-grid">
+            {letters.map((l) => (
+              <div key={l.char} className="task-letter">
+                <div className="task-letter-char">{l.char}</div>
+                <div className="task-letter-content">
+                  <h4>{l.name}</h4>
+                  <p>{l.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function LadderVisual() {
+      const levels = [
+        { num: 1, name: "Vague", desc: "The caveman prompt", color: "#8a9bb0" },
+        { num: 2, name: "Detailed", desc: "More info, but unstructured", color: "#e8913a" },
+        { num: 3, name: "Structured", desc: "TASK framework applied", color: "#3a8a5c" },
+        { num: 4, name: "Strategic", desc: "Role, format, criteria, red-team", color: "#dc143c" },
+        { num: 5, name: "Self-Correcting", desc: "Structure internalized, labels removed", color: "#8b0000" },
+      ];
+      return (
+        <div className="ladder-visual">
+          <div className="ladder-title">🎯 The Prompt Ladder — Five Levels</div>
+          <div className="ladder-levels">
+            {levels.map((l) => (
+              <div key={l.num} className="ladder-level">
+                <div className="ladder-num" style={{ background: l.color }}>{l.num}</div>
+                <div className="ladder-level-info">
+                  <div className="ladder-level-name">{l.name}</div>
+                  <div className="ladder-level-desc">{l.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function ExerciseGate({ content, onComplete }) {
+      const [freeTextValue, setFreeTextValue] = useState("");
+      const [freeTextSubmitted, setFreeTextSubmitted] = useState(false);
+      const [copied, setCopied] = useState(false);
+      const [answers, setAnswers] = useState({});
+      const [followUpAnswers, setFollowUpAnswers] = useState({});
+      const [completed, setCompleted] = useState(false);
+
+      const questions = content.questions || [];
+      const followUpQuestions = content.followUp?.questions || [];
+      const hasFreeText = content.freeText;
+      const needsFreeTextFirst = hasFreeText && !freeTextSubmitted;
+      const meetsMinLength = !content.minLength || freeTextValue.length >= content.minLength;
+      const hasLabelIssues = content.requireLabels
+        ? content.requireLabels.some((label) => !freeTextValue.includes(label))
+        : false;
+      const canSubmitText = meetsMinLength && !hasLabelIssues;
+
+      const handleSubmitText = () => { if (canSubmitText) setFreeTextSubmitted(true); };
+
+      const handleCopyPrompt = () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(freeTextValue).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          });
+        }
+      };
+
+      const activeQuestions = freeTextSubmitted && content.followUp ? followUpQuestions : questions;
+      const activeAnswers = freeTextSubmitted && content.followUp ? followUpAnswers : answers;
+      const setActiveAnswers = freeTextSubmitted && content.followUp ? setFollowUpAnswers : setAnswers;
+      const allQuestionsAnswered = activeQuestions.length > 0 && Object.keys(activeAnswers).length === activeQuestions.length;
+
+      useEffect(() => {
+        if (allQuestionsAnswered && !completed) {
+          setCompleted(true);
+          if (onComplete) setTimeout(() => onComplete(content.id), 400);
+        }
+      }, [allQuestionsAnswered, completed]);
+
+      const handleSelect = (qIndex, oIndex) => {
+        if (activeAnswers[qIndex] !== undefined) return;
+        setActiveAnswers((prev) => ({ ...prev, [qIndex]: oIndex }));
+      };
+
+      return (
+        <div className={`exercise-gate ${completed ? "completed" : ""}`}>
+          <div className="gate-instruction">
+            {needsFreeTextFirst ? content.instruction : (content.followUp?.instruction || content.instruction)}
+          </div>
+
+          {hasFreeText && !freeTextSubmitted && (
+            <>
+              <textarea
+                className="gate-textarea"
+                placeholder={content.placeholder}
+                value={freeTextValue}
+                onChange={(e) => setFreeTextValue(e.target.value)}
+              />
+              <div className={`gate-char-count ${freeTextValue.length < (content.minLength || 0) ? "short" : ""}`}>
+                {freeTextValue.length} characters
+                {content.minLength ? ` (minimum ${content.minLength})` : ""}
+                {content.requireLabels && hasLabelIssues ? (
+                  <span style={{ display: "block", color: "#c44b4b", marginTop: 4 }}>
+                    Include all TASK labels: {content.requireLabels.join(", ")}
+                  </span>
+                ) : null}
+              </div>
+              <div className="gate-submit-row">
+                <button className="gate-submit-btn" disabled={!canSubmitText} onClick={handleSubmitText}>
+                  I've written my prompt and run it →
+                </button>
+              </div>
+            </>
+          )}
+
+          {hasFreeText && freeTextSubmitted && (
+            <>
+              <div className="gate-submitted-prompt">
+                <div className="gate-submitted-label"><span className="label-dot"></span> Your Prompt</div>
+                <button className="gate-submitted-copy" onClick={handleCopyPrompt}>{copied ? "Copied ✓" : "Copy"}</button>
+                <div className="gate-submitted-text">{freeTextValue}</div>
+              </div>
+              <div className="gate-copy-nudge">↑ Copy your prompt and paste it into your AI tool, then answer below</div>
+            </>
+          )}
+
+          {(!needsFreeTextFirst) && activeQuestions.map((q, qi) => (
+            <div key={qi} className="gate-question">
+              <div className="gate-q-text">{q.question}</div>
+              <div className="gate-options">
+                {q.options.map((opt, oi) => (
+                  <button key={oi} className={`gate-option ${activeAnswers[qi] === oi ? "selected" : ""}`} onClick={() => handleSelect(qi, oi)}>
+                    <span className="gate-option-dot" />
+                    <span>{opt}</span>
+                  </button>
+                ))}
+              </div>
+              {activeAnswers[qi] !== undefined && q.insight && (
+                <div className="gate-insight">{q.insight[activeAnswers[qi]]}</div>
+              )}
+            </div>
+          ))}
+
+          {completed && content.completionMessage && (
+            <div className="gate-completion"><span>✅</span><span>{content.completionMessage}</span></div>
+          )}
+        </div>
+      );
+    }
+
+    const BLOCK_MAP = {
+      text: TextBlock,
+      callout: CalloutBlock,
+      "numbered-list": NumberedListBlock,
+      cards: CardsBlock,
+      "level-badge": LevelBadge,
+      "prompt-display": PromptDisplay,
+      "task-framework": TaskFramework,
+      "ladder-visual": LadderVisual,
+      "exercise-gate": ExerciseGate,
+    };
+
+    // ============================================================
+    // MAIN APP
+    // ============================================================
+    function CoursePlayer() {
+      const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth > 900);
+      const [activeLesson, setActiveLesson] = useState(0);
+      const [visibleBlocks, setVisibleBlocks] = useState(new Set());
+      const [completedLessons, setCompletedLessons] = useState(new Set());
+      const [unlockedUpTo, setUnlockedUpTo] = useState(0);
+      const [completedGates, setCompletedGates] = useState(new Set());
+      const blockRefs = useRef({});
+      const lessonRefs = useRef({});
+
+      const lessonGatesComplete = useCallback((lessonIndex) => {
+        const lesson = COURSE.lessons[lessonIndex];
+        const gates = lesson.blocks.filter((b) => b.type === "exercise-gate");
+        if (gates.length === 0) return true;
+        return gates.every((g) => completedGates.has(g.content.id));
+      }, [completedGates]);
+
+      useEffect(() => {
+        const handleScroll = () => {
+          let currentLesson = 0;
+          Object.entries(lessonRefs.current).forEach(([idx, el]) => {
+            if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) {
+              currentLesson = parseInt(idx);
+            }
+          });
+          setActiveLesson(currentLesson);
+
+          const newVisible = new Set(visibleBlocks);
+          Object.entries(blockRefs.current).forEach(([key, el]) => {
+            if (el && el.getBoundingClientRect().top < window.innerHeight * 0.85) {
+              newVisible.add(key);
+            }
+          });
+          if (newVisible.size !== visibleBlocks.size) setVisibleBlocks(newVisible);
+        };
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        handleScroll();
+        return () => window.removeEventListener("scroll", handleScroll);
+      }, [visibleBlocks.size]);
+
+      const scrollToLesson = useCallback((idx) => {
+        if (idx > unlockedUpTo) return;
+        const el = lessonRefs.current[idx];
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (window.innerWidth <= 900) setSidebarOpen(false);
+        }
+      }, [unlockedUpTo]);
+
+      const handleGateComplete = useCallback((gateId) => {
+        setCompletedGates((prev) => new Set([...prev, gateId]));
+      }, []);
+
+      const unlockNext = useCallback((currentIndex) => {
+        if (!lessonGatesComplete(currentIndex)) return;
+        const next = currentIndex + 1;
+        if (next < COURSE.lessons.length) {
+          setUnlockedUpTo((prev) => Math.max(prev, next));
+          setCompletedLessons((prev) => new Set([...prev, currentIndex]));
+          setTimeout(() => {
+            const el = lessonRefs.current[next];
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 100);
+        } else {
+          setCompletedLessons((prev) => new Set([...prev, currentIndex]));
+        }
+        if (window.innerWidth <= 900) setSidebarOpen(false);
+      }, [lessonGatesComplete]);
+
+      const isMobile = window.innerWidth <= 900;
+      const progressPercent = (completedLessons.size / COURSE.lessons.length) * 100;
+
+      return (
+        <div className="course-shell">
+          <aside className={`sidebar ${!sidebarOpen && !isMobile ? "collapsed" : ""} ${sidebarOpen && isMobile ? "open" : ""}`}>
+            <div className="sidebar-header">
+              <div className="sidebar-brand">NewCo Learning</div>
+              <div className="sidebar-course-title">{COURSE.title}</div>
+              <div className="sidebar-meta">
+                <span>{COURSE.estimatedTime}</span>
+                <span>{COURSE.lessons.length} levels</span>
+              </div>
+            </div>
+            <nav className="sidebar-nav">
+              {COURSE.lessons.map((lesson, i) => {
+                const isLocked = i > unlockedUpTo;
+                return (
+                  <div key={lesson.id}
+                    className={`nav-item ${i === activeLesson ? "active" : ""} ${completedLessons.has(i) ? "completed" : ""} ${isLocked ? "locked" : ""}`}
+                    onClick={() => !isLocked && scrollToLesson(i)}>
+                    <span className="nav-icon-wrap">{isLocked ? "🔒" : lesson.icon}</span>
+                    <span className="nav-label">{lesson.title}</span>
+                  </div>
+                );
+              })}
+            </nav>
+            <div className="sidebar-footer">
+              <div className="sidebar-progress-bar">
+                <div className="sidebar-progress-fill" style={{ width: `${progressPercent}%` }} />
+              </div>
+              {completedLessons.size} of {COURSE.lessons.length} levels complete
+            </div>
+          </aside>
+
+          <button
+            className={`sidebar-toggle ${!sidebarOpen ? "shifted" : ""} ${sidebarOpen && isMobile ? "sidebar-open" : ""}`}
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            style={isMobile && sidebarOpen ? { left: 280 } : undefined}>
+            {sidebarOpen ? "◀" : "▶"}
+          </button>
+
+          <div className={`top-progress ${!sidebarOpen ? "expanded" : ""}`}>
+            <div className="top-progress-fill" style={{ width: `${progressPercent}%` }} />
+          </div>
+
+          <main className={`main-content ${!sidebarOpen ? "expanded" : ""}`}>
+            <div className="course-hero">
+              <div className="hero-icon">🎯</div>
+              <div className="hero-eyebrow">{COURSE.author}</div>
+              <h1 className="hero-title">{COURSE.title}</h1>
+              <p className="hero-subtitle">{COURSE.subtitle}</p>
+              <div className="hero-meta-row">
+                <span className="hero-meta-item">⏱ {COURSE.estimatedTime}</span>
+                <span className="hero-meta-item">📊 {COURSE.lessons.length} levels</span>
+                <span className="hero-meta-item">✍️ Hands-on exercises required</span>
+              </div>
+            </div>
+
+            {COURSE.lessons.map((lesson, li) => {
+              if (li > unlockedUpTo) return null;
+              const gatesComplete = lessonGatesComplete(li);
+              const isLastLesson = li === COURSE.lessons.length - 1;
+              return (
+                <section key={lesson.id} className="lesson-section lesson-enter"
+                  ref={(el) => (lessonRefs.current[li] = el)}>
+                  <div className="lesson-header">
+                    <div className="lesson-number">Level {li + 1}</div>
+                    <h2 className="lesson-title">{lesson.title}</h2>
+                    <div className="lesson-divider" />
+                  </div>
+                  {lesson.blocks.map((block, bi) => {
+                    const blockKey = `${li}-${bi}`;
+                    const BlockComponent = BLOCK_MAP[block.type];
+                    if (!BlockComponent) return null;
+                    const extraProps = block.type === "exercise-gate" ? { onComplete: handleGateComplete } : {};
+                    return (
+                      <div key={blockKey}
+                        className={`block-container ${visibleBlocks.has(blockKey) ? "visible" : ""}`}
+                        ref={(el) => (blockRefs.current[blockKey] = el)}>
+                        <BlockComponent content={block.content} {...extraProps} />
+                      </div>
+                    );
+                  })}
+                  <div className="lesson-continue-wrapper">
+                    {!isLastLesson ? (
+                      <>
+                        <button className="lesson-continue-btn" onClick={() => unlockNext(li)} disabled={!gatesComplete}>
+                          {gatesComplete
+                            ? <>{`Continue to ${COURSE.lessons[li + 1].title}`} <span className="continue-arrow">→</span></>
+                            : <>Complete the exercise above to continue</>}
+                        </button>
+                        {!gatesComplete && <div className="gate-locked-msg">🔒 Finish all activities in this level to unlock the next</div>}
+                      </>
+                    ) : (
+                      gatesComplete && (
+                        <div className="lesson-continue-finish" onClick={() => setCompletedLessons(prev => new Set([...prev, li]))}>
+                          <span>✓</span> Complete The Prompt Ladder
+                        </div>
+                      )
+                    )}
+                    <div className="lesson-end-divider" />
+                  </div>
+                </section>
+              );
+            })}
+
+            {completedLessons.has(COURSE.lessons.length - 1) && (
+              <div className="course-complete">
+                <div className="complete-icon">🏆</div>
+                <h2 className="complete-heading">The Forge Is Yours</h2>
+                <p className="complete-text">
+                  You've completed The Prompt Ladder. The difference between your Level 1 output and your Level 5 output wasn't the AI — it was you. You learned a thinking discipline that works with any AI tool, any task, any industry. Now go apply it to one real workflow this week.
+                </p>
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<CoursePlayer />);
+  </script>
+</body>
+</html>
